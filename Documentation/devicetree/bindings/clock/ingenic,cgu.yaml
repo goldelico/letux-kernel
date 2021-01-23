@@ -20,6 +20,7 @@ select:
     compatible:
       contains:
         enum:
+          - ingenic,jz4730-cgu
           - ingenic,jz4740-cgu
           - ingenic,jz4725b-cgu
           - ingenic,jz4755-cgu
@@ -70,12 +71,34 @@ allOf:
   - if:
       properties:
         compatible:
+          contains:
+            const: ingenic,jz4730-cgu
+    then:
+      properties:
+        clocks:
+          items:
+            - description: External oscillator clock
+            - description: 32 kHz RTC clock
+            - description: 16 MHz MSC clock
+            - description: 24 MHz MSC clock
+            - description: 48 MHz USB clock
+        clock-names:
+          items:
+            - const: ext
+            - const: rtc
+            - const: msc16m
+            - const: msc24m
+            - const: usb48m
+  - if:
+      properties:
+        compatible:
           not:
             contains:
               enum:
                 - ingenic,x1600-cgu
                 - ingenic,x2000-cgu
                 - ingenic,x2600-cgu
+                - ingenic,jz4730-cgu
     then:
       properties:
         clocks:
@@ -107,6 +130,7 @@ properties:
   compatible:
     items:
       - enum:
+          - ingenic,jz4730-cgu
           - ingenic,jz4740-cgu
           - ingenic,jz4725b-cgu
           - ingenic,jz4755-cgu
