@@ -19,6 +19,7 @@ select:
     compatible:
       contains:
         enum:
+          - ingenic,jz4730-cgu
           - ingenic,jz4740-cgu
           - ingenic,jz4725b-cgu
           - ingenic,jz4755-cgu
@@ -69,12 +70,32 @@ allOf:
   - if:
       properties:
         compatible:
+          contains:
+            const: ingenic,jz4730-cgu
+    then:
+      properties:
+        clocks:
+          minItems: 2
+          items:
+            - description: External oscillator clock
+            - description: 32 kHz RTC clock
+            - description: External 48 MHz USB clock (USB_CLK)
+        clock-names:
+          minItems: 2
+          items:
+            - const: ext
+            - const: rtc
+            - const: usb_ext
+  - if:
+      properties:
+        compatible:
           not:
             contains:
               enum:
                 - ingenic,x1600-cgu
                 - ingenic,x2000-cgu
                 - ingenic,x2600-cgu
+                - ingenic,jz4730-cgu
     then:
       properties:
         clocks:
@@ -106,6 +127,7 @@ properties:
   compatible:
     items:
       - enum:
+          - ingenic,jz4730-cgu
           - ingenic,jz4740-cgu
           - ingenic,jz4725b-cgu
           - ingenic,jz4755-cgu
@@ -126,11 +148,11 @@ properties:
 
   clocks:
     minItems: 1
-    maxItems: 5
+    maxItems: 3
 
   clock-names:
     minItems: 1
-    maxItems: 5
+    maxItems: 3
 
   assigned-clocks:
     minItems: 1
