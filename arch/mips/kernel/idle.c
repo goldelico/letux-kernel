@@ -157,13 +157,15 @@ void __init check_wait(void)
 	case CPU_CAVIUM_OCTEON_PLUS:
 	case CPU_CAVIUM_OCTEON2:
 	case CPU_CAVIUM_OCTEON3:
-	case CPU_XBURST:
-	case CPU_XBURST2:
-		if ((current_cpu_type() == CPU_XBURST || current_cpu_type() == CPU_XBURST2) && IS_ENABLED(CONFIG_MACH_INGENIC) && IS_ENABLED(CONFIG_SMP))
-			cpu_wait = jz4780_smp_wait_irqoff;
-		fallthrough;
 	case CPU_LOONGSON32:
 		cpu_wait = r4k_wait;
+		break;
+	case CPU_XBURST:
+	case CPU_XBURST2:
+		if (IS_ENABLED(CONFIG_MACH_INGENIC) && IS_ENABLED(CONFIG_SMP))
+			cpu_wait = jz4780_smp_wait_irqoff;
+		else
+			cpu_wait = r4k_wait;
 		break;
 	case CPU_LOONGSON64:
 		if ((c->processor_id & (PRID_IMP_MASK | PRID_REV_MASK)) >=
