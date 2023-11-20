@@ -174,12 +174,32 @@ ingenic_pll_calc(const struct ingenic_cgu_clk_info *clk_info,
 		 unsigned int *pod1)
 {
 	const struct ingenic_cgu_pll_info *pll_info = &clk_info->pll;
-	unsigned int m, n, od, od1 = 1;
+	unsigned int m = 0, n = 0, od = 1, od1 = 1;
+
+	if (!rate || !parent_rate)
+		return 0;
 
 	if (pll_info->calc_m_n_od)
 		(*pll_info->calc_m_n_od)(pll_info, rate, parent_rate, &m, &n, &od, &od1);
-	else
+	else if (parent_rate >= MHZ)
 		ingenic_pll_calc_m_n_od(pll_info, rate, parent_rate, &m, &n, &od, &od1);
+
+	if (!m || !n || !od || !od1)
+		return 0;
+	if (m < pll_info->m_offset || n < pll_info->n_offset ||
+	    m - pll_info->m_offset > GENMASK(pll_info->m_bits - 1, 0) ||
+	    n - pll_info->n_offset > GENMASK(pll_info->n_bits - 1, 0))
+		return 0;
+	if (pll_info->od_bits &&
+	    (pll_info->od_encoding ?
+	     (od > pll_info->od_max || pll_info->od_encoding[od - 1] < 0) :
+	     (od > pll_info->od_max)))
+		return 0;
+	if (pll_info->od1_bits &&
+	    (pll_info->od_encoding ?
+	     (od1 > pll_info->od1_max || pll_info->od_encoding[od1 - 1] < 0) :
+	     (od1 > pll_info->od1_max)))
+		return 0;
 
 	if (pm)
 		*pm = m;
@@ -203,7 +223,7 @@ static int ingenic_pll_determine_rate(struct clk_hw *hw,
 	req->rate = ingenic_pll_calc(clk_info, req->rate, req->best_parent_rate,
 				     NULL, NULL, NULL, NULL);
 
-	return 0;
+	return req->rate ? 0 : -EINVAL;
 }
 
 static inline int ingenic_pll_check_stable(struct ingenic_cgu *cgu,
@@ -234,6 +254,8 @@ ingenic_pll_set_rate(struct clk_hw *hw, unsigned long req_rate,
 
 	rate = ingenic_pll_calc(clk_info, req_rate, parent_rate,
 			       &m, &n, &od, &od1);
+	if (!rate)
+		return -EINVAL;
 	if (rate != req_rate)
 		pr_info("ingenic-cgu: request '%s' rate %luHz, actual %luHz\n",
 			clk_info->name, req_rate, rate);
