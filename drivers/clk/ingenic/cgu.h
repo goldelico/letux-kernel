@@ -67,6 +67,7 @@ struct ingenic_cgu_pll_info {
 	s8 bypass_bit;
 	s8 enable_bit;
 	s8 stable_bit;
+	/* Leave M or N zero if no valid rate can be calculated. */
 	void (*calc_m_n_od)(const struct ingenic_cgu_pll_info *pll_info,
 			    unsigned long rate, unsigned long parent_rate,
 			    unsigned int *m, unsigned int *n, unsigned int *od,
