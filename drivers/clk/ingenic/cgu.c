@@ -475,11 +475,22 @@ ingenic_clk_recalc_rate(struct clk_hw *hw, unsigned long parent_rate)
 			div = (div_reg >> clk_info->div.shift) &
 			      GENMASK(clk_info->div.bits - 1, 0);
 
+			if (clk_info->mdiv.bits) {
+				u32 m = (div_reg >> clk_info->mdiv.shift) &
+					GENMASK(clk_info->mdiv.bits - 1, 0);
+
+				if (!div)
+					return 0;
+				return DIV_ROUND_UP_ULL((u64)parent_rate * m, div);
+			}
+
 			if (clk_info->div.div_table)
 				div = clk_info->div.div_table[div];
 			else
 				div = (div + 1) * clk_info->div.div;
 
+			if (!div)
+				return 0;
 			rate /= div;
 		}
 	} else if (clk_info->type & CGU_CLK_FIXDIV) {
@@ -508,6 +519,49 @@ ingenic_clk_calc_hw_div(const struct ingenic_cgu_clk_info *clk_info,
 	}
 
 	return best_i;
+}
+
+/*
+ * The audio dividers use unoffset M and N, with N >= 2 * M.
+ * For each M, the smallest N giving a rate not above the request
+ * is sufficient. Prefer the highest such rate, or the lowest
+ * achievable rate if the request is below the hardware range.
+ */
+static unsigned long
+ingenic_clk_calc_m_n(const struct ingenic_cgu_clk_info *clk_info,
+		     unsigned long parent_rate, unsigned long req_rate,
+		     unsigned int *best_m, unsigned int *best_n)
+{
+	unsigned int m_max = GENMASK(clk_info->mdiv.bits - 1, 0);
+	unsigned int n_max = GENMASK(clk_info->div.bits - 1, 0);
+	unsigned long best_rate = 0;
+	unsigned int m, n;
+
+	*best_m = 0;
+	*best_n = 0;
+	if (!parent_rate || !req_rate)
+		return 0;
+
+	for (m = 1; m <= m_max && 2 * m <= n_max; m++) {
+		u64 num = (u64)parent_rate * m;
+		unsigned long rate;
+
+		n = clamp_t(u64, div64_u64(num - 1, req_rate) + 1,
+			    2 * m, n_max);
+		rate = DIV_ROUND_UP_ULL(num, n);
+		if (!*best_n ||
+		    (rate <= req_rate &&
+		     (best_rate > req_rate || rate > best_rate)) ||
+		    (best_rate > req_rate && rate < best_rate)) {
+			*best_m = m;
+			*best_n = n;
+			best_rate = rate;
+		}
+		if (best_rate == req_rate)
+			break;
+	}
+
+	return best_rate;
 }
 
 static unsigned
@@ -551,7 +605,20 @@ static int ingenic_clk_determine_rate(struct clk_hw *hw,
 {
 	struct ingenic_clk *ingenic_clk = to_ingenic_clk(hw);
 	const struct ingenic_cgu_clk_info *clk_info = to_clk_info(ingenic_clk);
-	unsigned int div = 1;
+	unsigned int div = 1, m, n;
+
+	if (!req->rate)
+		return -EINVAL;
+
+	if ((clk_info->type & CGU_CLK_DIV) && clk_info->mdiv.bits) {
+		if (clk_info->div.bypass_mask & BIT(ingenic_clk_get_parent(hw))) {
+			req->rate = req->best_parent_rate;
+			return req->rate ? 0 : -EINVAL;
+		}
+		req->rate = ingenic_clk_calc_m_n(clk_info, req->best_parent_rate,
+					       req->rate, &m, &n);
+		return req->rate ? 0 : -EINVAL;
+	}
 
 	if (clk_info->type & CGU_CLK_DIV)
 		div = ingenic_clk_calc_div(hw, clk_info, req->best_parent_rate,
@@ -583,18 +650,29 @@ ingenic_clk_set_rate(struct clk_hw *hw, unsigned long req_rate,
 	const struct ingenic_cgu_clk_info *clk_info = to_clk_info(ingenic_clk);
 	struct ingenic_cgu *cgu = ingenic_clk->cgu;
 	unsigned long rate, flags;
-	unsigned int hw_div, div;
+	unsigned int hw_div, div, m = 0;
 	u32 reg, mask;
 	int ret = 0;
 
 	if (clk_info->type & CGU_CLK_DIV) {
-		div = ingenic_clk_calc_div(hw, clk_info, parent_rate, req_rate);
-		rate = DIV_ROUND_UP(parent_rate, div);
+		if (!req_rate)
+			return -EINVAL;
+		if (clk_info->mdiv.bits) {
+			if (clk_info->div.bypass_mask & BIT(ingenic_clk_get_parent(hw)))
+				return req_rate == parent_rate ? 0 : -EINVAL;
+			rate = ingenic_clk_calc_m_n(clk_info, parent_rate, req_rate,
+						  &m, &div);
+		} else {
+			div = ingenic_clk_calc_div(hw, clk_info, parent_rate, req_rate);
+			rate = DIV_ROUND_UP(parent_rate, div);
+		}
 
 		if (rate != req_rate)
 			return -EINVAL;
 
-		if (clk_info->div.div_table)
+		if (clk_info->mdiv.bits)
+			hw_div = div;
+		else if (clk_info->div.div_table)
 			hw_div = ingenic_clk_calc_hw_div(clk_info, div);
 		else
 			hw_div = ((div / clk_info->div.div) - 1);
@@ -607,6 +685,13 @@ ingenic_clk_set_rate(struct clk_hw *hw, unsigned long req_rate,
 		reg &= ~(mask << clk_info->div.shift);
 		reg |= hw_div << clk_info->div.shift;
 
+		/* Program the unoffset multiplier M. */
+		if (clk_info->mdiv.bits) {
+			mask = GENMASK(clk_info->mdiv.bits - 1, 0);
+			reg &= ~(mask << clk_info->mdiv.shift);
+			reg |= m << clk_info->mdiv.shift;
+		}
+
 		/* clear the stop bit */
 		if (clk_info->div.stop_bit != -1)
 			reg &= ~BIT(clk_info->div.stop_bit);
@@ -617,6 +702,14 @@ ingenic_clk_set_rate(struct clk_hw *hw, unsigned long req_rate,
 
 		/* update the hardware */
 		writel(reg, cgu->base + clk_info->div.reg);
+
+		if (clk_info->mdiv.bits && clk_info->nddiv.reg) {
+			u32 d_reg = readl(cgu->base + clk_info->nddiv.reg);
+
+			d_reg &= ~BIT(clk_info->nddiv.explicit_d_bit);
+			d_reg |= BIT(clk_info->nddiv.explicit_n_bit);
+			writel(d_reg, cgu->base + clk_info->nddiv.reg);
+		}
 
 		/* wait for the change to take effect */
 		if (clk_info->div.busy_bit != -1)
