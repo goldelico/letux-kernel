@@ -2004,7 +2004,11 @@ static const u64 davinci_mcasp_selectable_formats =
 	SND_SOC_POSSIBLE_DAIFMT_IB_NF	|
 	SND_SOC_POSSIBLE_DAIFMT_IB_IF	|
 	SND_SOC_POSSIBLE_DAIFMT_NB_NF	|
-	SND_SOC_POSSIBLE_DAIFMT_NB_IF;
+	SND_SOC_POSSIBLE_DAIFMT_NB_IF	|
+	SND_SOC_POSSIBLE_DAIFMT_BP_FP   |
+	SND_SOC_POSSIBLE_DAIFMT_BP_FC   |
+	SND_SOC_POSSIBLE_DAIFMT_BC_FP   |
+	SND_SOC_POSSIBLE_DAIFMT_BC_FC;
 
 static const struct snd_soc_dai_ops davinci_mcasp_dai_ops = {
 	.probe		= davinci_mcasp_dai_probe,
