@@ -1282,7 +1282,10 @@ static const u64 mcbsp_mcbsp_selectable_formats =
 	SND_SOC_POSSIBLE_DAIFMT_NB_NF	|
 	SND_SOC_POSSIBLE_DAIFMT_NB_IF	|
 	SND_SOC_POSSIBLE_DAIFMT_IB_NF	|
-	SND_SOC_POSSIBLE_DAIFMT_IB_IF;
+	SND_SOC_POSSIBLE_DAIFMT_IB_IF   |
+	SND_SOC_POSSIBLE_DAIFMT_BP_FP   |
+	SND_SOC_POSSIBLE_DAIFMT_BC_FP   |
+	SND_SOC_POSSIBLE_DAIFMT_BC_FC;
 
 static const struct snd_soc_dai_ops mcbsp_dai_ops = {
 	.probe		= omap_mcbsp_probe,
