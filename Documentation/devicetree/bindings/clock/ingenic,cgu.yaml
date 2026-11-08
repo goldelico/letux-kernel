@@ -30,6 +30,7 @@ select:
           - ingenic,x1600-cgu
           - ingenic,x1830-cgu
           - ingenic,x2000-cgu
+          - ingenic,x2600-cgu
   required:
     - compatible
 
@@ -56,11 +57,24 @@ allOf:
   - if:
       properties:
         compatible:
+          contains:
+            const: ingenic,x2600-cgu
+    then:
+      properties:
+        clocks:
+          maxItems: 1
+        clock-names:
+          items:
+            - const: ext
+  - if:
+      properties:
+        compatible:
           not:
             contains:
               enum:
                 - ingenic,x1600-cgu
                 - ingenic,x2000-cgu
+                - ingenic,x2600-cgu
     then:
       properties:
         clocks:
@@ -103,6 +117,7 @@ properties:
           - ingenic,x1600-cgu
           - ingenic,x1830-cgu
           - ingenic,x2000-cgu
+          - ingenic,x2600-cgu
       - const: simple-mfd
     minItems: 1
 
