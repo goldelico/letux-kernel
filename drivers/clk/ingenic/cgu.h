@@ -83,11 +83,14 @@ struct ingenic_cgu_pll_info {
  * @shift: number of bits to shift the mux value by (ie. the index of
  *         the lowest bit of the mux value within its control register)
  * @bits: the size of the mux value in bits
+ * @by_rate: permit parent selection by rate for a mux with a divider;
+ *           existing CCF parent-gating restrictions still apply
  */
 struct ingenic_cgu_mux_info {
 	unsigned reg;
 	u8 shift;
 	u8 bits;
+	bool by_rate;
 };
 
 /**
