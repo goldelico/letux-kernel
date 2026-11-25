@@ -189,34 +189,30 @@ upstream-ingenic-misc	# bindings without driver changes...
 # generic for Ingenic
 upstream-ingenic-dtsi	# not before it passes all the dtb checks...
 
-# Alpha400 / JZ4730
+# more XBurst DTSI
 letux/dt-jz4730
+letux/dt-jz4780
+
+# Alpha400 / JZ4730
+letux/jz4730		# still contains nemc/nand bindings (where are the drivers?)
 letux/dt-alpha400
 letux/alpha400		# contains PM MCU and Alpha400 panel drivers
 
 # CI20 / JZ4780
-letux/dt-jz4780
 letux/dt-ci20
 letux/ci20_defconfig
 
-# LX16/20/26 and X1600/X2000/X2600
+# HiBy-R1
+letux/dt-hiby-r1
+letux/hiby-r1		# contains PMU, Display and other drivers
+
+# LX16/20/26
 letux/dt-lx16
 letux/dt-lx20
 letux/dt-lx26
 letux/esp-hosted-ng
 
 letux/ingenic	# mainly for building all relevant Letux device DTBs
-
-# to be obsoleted by moving patches to the subsystems where they really belong to
-letux/jz4730		# still contains nemc/nand bindings (where are the drivers?)
-#-letux/jz4780		# empty
-#-letux/jz4780-hdmi	# empty
-#-letux/jz4780-smp	# empty
-#-letux/jz4780-efuse	# empty
-#-letux/jz4780-sound	# empty
-#-letux/x1600		# empty
-#-letux/x2000		# empty
-#-letux/x2600		# effectively empty...
 
 # E-Book reader
 letux/kobolino/backlight
