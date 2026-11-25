@@ -221,7 +221,7 @@ letux/kobolino/dt
 #letux/kobolino/touch
 #letux/kobolino/battery
 letux/rtl8189fs
-letux/kobolino/epdc-pmic
+#letux/kobolino/epdc-pmic	# replaced by upstream driver TPS65185
 letux/kobolino/epdc-drm
 #letux/kobolino_defconfig
 
