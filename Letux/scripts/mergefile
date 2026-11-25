@@ -73,6 +73,9 @@ letux/omap2plus_defconfig
 letux/debian-build
 
 # upstreaming in progress
+upstream-pandora-audio
+upstream-pandora-display
+upstream-pandora-power
 upstream-pandora-sound+bl
 upstream-omap-fixes	# by Andreas Kemnade
 letux/omap3-opp
