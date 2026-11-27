@@ -415,14 +415,12 @@
 };
 
 &can0 {
-	status = "disabled";
 	pinctrl-names = "default";
 	pinctrl-0 = <&can0_pd>;
 	ingenic,clk-freq = <12000000>;
 };
 
 &can1 {
-	status = "disabled";
 	pinctrl-names = "default";
 	pinctrl-0 = <&can1_pd>;
 	ingenic,clk-freq = <12000000>;
