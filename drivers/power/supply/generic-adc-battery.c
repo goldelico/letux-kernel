@@ -270,7 +270,8 @@ static void gab_work(struct work_struct *work)
 		iio_charge = 0;
 	} else
 		pr_info("iio_charge:%d\n", iio_charge);
-	is_plugged = power_supply_am_i_supplied(adc_bat->psy) || (iio_charge > 0);
+
+	is_plugged = power_supply_am_i_supplied(adc_bat->psy) > 0;
 	adc_bat->cable_plugged = is_plugged;
 
 	if (!is_plugged)
