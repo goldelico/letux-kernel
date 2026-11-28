@@ -1,0 +1,74 @@
+// SPDX-License-Identifier: GPL-2.0
+/*
+ * Flashforge Adventurer 5X (AD5X), a 3D printer on the Ingenic X2600
+ */
+/dts-v1/;
+
+#include "x2600.dtsi"
+
+/ {
+	compatible = "flashforge,ad5x", "ingenic,x2600";
+	model = "Flashforge Adventurer 5X";
+
+	aliases {
+		serial0 = &uart0;
+	};
+
+	chosen {
+		stdout-path = "serial0:115200n8";
+	};
+
+	/*
+	 * 512 MiB on the X2600H, the upper half at 0x30000000; 256 MiB on
+	 * the X2600E, which has only the first bank. The boot loaders
+	 * (Flashforge's and Kiln OS's U-Boot) pass mem= for the board they
+	 * find.
+	 */
+	memory@0 {
+		device_type = "memory";
+		reg = <0x00000000 0x10000000>,
+		      <0x30000000 0x10000000>;
+	};
+
+	reserved-memory {
+		#address-cells = <1>;
+		#size-cells = <1>;
+		ranges;
+
+		/* Kept by the stock firmware for its media drivers ("rmem") */
+		media@ec00000 {
+			reg = <0x0ec00000 0x01000000>;
+			no-map;
+		};
+
+		/* Firmware of the SoC's RISC-V core ("rtos_size") */
+		rtos@fc00000 {
+			reg = <0x0fc00000 0x00400000>;
+			no-map;
+		};
+	};
+};
+
+&pinctrl {
+	pins_uart0: uart0-e {
+		function = "uart0";
+		groups = "uart0-data-e";	/* PE9/PE10, the serial header */
+		bias-pull-up;
+	};
+};
+
+/* Debug console */
+&uart0 {
+	pinctrl-names = "default";
+	pinctrl-0 = <&pins_uart0>;
+	status = "okay";
+};
+
+/* As on the LX26: probing the TCUs oopses (NULL + 0xc0 in the clock init) */
+&tcu0 {
+	status = "disabled";
+};
+
+&tcu1 {
+	status = "disabled";
+};
