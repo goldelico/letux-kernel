@@ -59,9 +59,6 @@ static void dsi_uninit_dispc(struct dsi_data *dsi);
 
 static int dsi_vc_send_null(struct dsi_data *dsi, int vc, int channel);
 
-static ssize_t _omap_dsi_host_transfer(struct dsi_data *dsi, int vc,
-				       const struct mipi_dsi_msg *msg);
-
 #ifdef DSI_PERF_MEASURE
 static bool dsi_perf;
 module_param(dsi_perf, bool, 0644);
@@ -2192,39 +2189,42 @@ static int dsi_vc_write_common(struct omap_dss_device *dssdev, int vc,
 {
 	DECLARE_COMPLETION_ONSTACK(completion);
 	struct dsi_data *dsi = to_dsi_data(dssdev);
+	u32 err;
 	int r;
+
+	/* wait for IRQ for packet transmission confirmation */
+	r = dsi_register_isr_vc(dsi, vc, dsi_completion_handler,
+				&completion, DSI_VC_IRQ_PACKET_SENT);
+	if (r)
+		return r;
 
 	if (mipi_dsi_packet_format_is_short(msg->type))
 		return dsi_vc_send_short(dsi, vc, msg);
 	else
 		r = dsi_vc_send_long(dsi, vc, msg);
 
-	if (r < 0)
-		return r;
-
-	/* wait for IRQ for long packet transmission confirmation */
-	r = dsi_register_isr_vc(dsi, vc, dsi_completion_handler,
-			&completion, DSI_VC_IRQ_PACKET_SENT);
-	if (r)
-		return r;
-
-	if (wait_for_completion_timeout(&completion,
-			msecs_to_jiffies(500)) == 0)
+	if ((!r) && wait_for_completion_timeout(&completion,
+				msecs_to_jiffies(500)) == 0)
 		r = -EIO;
 
 	dsi_unregister_isr_vc(dsi, vc, dsi_completion_handler,
 			      &completion, DSI_VC_IRQ_PACKET_SENT);
-
 	if (r)
 		return r;
 
-	/* TODO: find out if more needs to be done for MIPI_DIS_MSG_REQ_ACK */
+	/* TODO: find out if more needs to be done for MIPI_DSI_MSG_REQ_ACK */
 
 	if (msg->flags & MIPI_DSI_MSG_REQ_ACK) {
 		r = dsi_vc_send_bta_sync(dssdev, vc);
 		if (r) {
 			DSSERR("bta sync failed\n");
 			return r;
+		}
+	} else {
+		err = dsi_get_errors(dsi);
+		if (err) {
+			DSSERR("Error while sending: %x\n", err);
+			return -EIO;
 		}
 	}
 
@@ -3267,7 +3267,7 @@ static int dsi_update_channel(struct omap_dss_device *dssdev, int vc)
 	 * updates stop working. This is probably related to DSI spec stating
 	 * that the DSI host should transition to LP at least once per frame.
 	 */
-	r = dsi_vc_send_bta_sync(dssdev, vc);
+	r = dsi_vc_send_bta_sync(dssdev, VC_CMD);
 	if (r < 0) {
 		DSSWARN("failed to send bta sync between frames: %d\n", r);
 		goto err;
