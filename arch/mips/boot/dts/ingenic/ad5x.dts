@@ -4,6 +4,7 @@
  */
 /dts-v1/;
 
+#include <dt-bindings/gpio/gpio.h>
 #include "x2600.dtsi"
 
 / {
@@ -29,6 +30,17 @@
 		device_type = "memory";
 		reg = <0x00000000 0x10000000>,
 		      <0x30000000 0x10000000>;
+	};
+
+	/* The RTL8821CU Wi-Fi module, behind the USB hub */
+	regulator-wifi {
+		compatible = "regulator-fixed";
+		regulator-name = "wifi-power";
+		regulator-min-microvolt = <3300000>;
+		regulator-max-microvolt = <3300000>;
+		gpio = <&gpb 7 GPIO_ACTIVE_HIGH>;
+		enable-active-high;
+		regulator-always-on;
 	};
 
 	reserved-memory {
@@ -80,6 +92,16 @@
 	no-sd;
 	no-sdio;
 	no-1-8-v;
+	status = "okay";
+};
+
+/* Host port: an internal USB hub with the camera and the Wi-Fi module */
+&usb {
+	dr_mode = "host";
+	status = "okay";
+};
+
+&usb_phy {
 	status = "okay";
 };
 
