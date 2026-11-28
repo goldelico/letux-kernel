@@ -99,6 +99,10 @@ config X2600_LX26
 	bool "Letux X2600 based SBC"
 	select MACH_X2600
 
+config X2600_AD5X
+	bool "Flashforge Adventurer 5X"
+	select MACH_X2600
+
 endchoice
 
 config MACH_JZ4725B
