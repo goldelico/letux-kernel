@@ -29,7 +29,6 @@ MODULE := pvrsrvkm_$(SOC)_$(SGX)_$(SGX_REV)
 # make either $(MODULE)-y or $(MODULE)-m as defined by TARGET_TYPE
 TARGET := $(MODULE)-$(TARGET_TYPE)
 obj-$(TARGET_TYPE) += $(MODULE).o
-ccflags-y += -DPVR_BUILD_DATE="\"$(shell date "+%Y%m%d" )\""
 
 ccflags-$(CONFIG_PVRSGX_1_7_862890_ABI) += -DPVR_ABI_COMPAT=1,7,862890
 ccflags-$(CONFIG_PVRSGX_1_17_4948957_ABI) += -DPVR_ABI_COMPAT=1,17,4948957
