@@ -18,6 +18,7 @@
 #include <asm/cpu-type.h>
 #include <asm/idle.h>
 #include <asm/mipsregs.h>
+#include <asm/mach-ingenic/smp.h>
 
 /*
  * Not all of the MIPS CPUs have the "wait" instruction available. Moreover,
@@ -157,6 +158,10 @@ void __init check_wait(void)
 	case CPU_CAVIUM_OCTEON2:
 	case CPU_CAVIUM_OCTEON3:
 	case CPU_XBURST:
+	case CPU_XBURST2:
+		if ((current_cpu_type() == CPU_XBURST || current_cpu_type() == CPU_XBURST2) && IS_ENABLED(CONFIG_MACH_INGENIC) && IS_ENABLED(CONFIG_SMP))
+			cpu_wait = jz4780_smp_wait_irqoff;
+		fallthrough;
 	case CPU_LOONGSON32:
 		cpu_wait = r4k_wait;
 		break;
