@@ -1,5 +1,5 @@
 #
-# Linux/riscv 6.18.65 Kernel Configuration
+# Linux/riscv 6.18.66 Kernel Configuration
 #
 CONFIG_CC_VERSION_TEXT="riscv64-linux-gnu-gcc (GCC) 12.2.0"
 CONFIG_CC_IS_GCC=y
@@ -279,6 +279,11 @@ CONFIG_TRACEPOINTS=y
 # CONFIG_KEXEC is not set
 # CONFIG_KEXEC_FILE is not set
 # end of Kexec and crash features
+
+#
+# Live Update and Kexec HandOver
+#
+# end of Live Update and Kexec HandOver
 # end of General setup
 
 CONFIG_64BIT=y

@@ -1,5 +1,5 @@
 #
-# Linux/mips 6.18.65 Kernel Configuration
+# Linux/mips 6.18.66 Kernel Configuration
 #
 CONFIG_CC_VERSION_TEXT="mipsel-linux-gnu-gcc (GCC) 8.2.0"
 CONFIG_CC_IS_GCC=y
@@ -249,6 +249,11 @@ CONFIG_KEXEC_CORE=y
 CONFIG_KEXEC=y
 # CONFIG_CRASH_DUMP is not set
 # end of Kexec and crash features
+
+#
+# Live Update and Kexec HandOver
+#
+# end of Live Update and Kexec HandOver
 # end of General setup
 
 CONFIG_MIPS=y
@@ -582,7 +587,7 @@ CONFIG_MSDOS_PARTITION=y
 # CONFIG_ULTRIX_PARTITION is not set
 # CONFIG_SUN_PARTITION is not set
 # CONFIG_KARMA_PARTITION is not set
-# CONFIG_EFI_PARTITION is not set
+CONFIG_EFI_PARTITION=y
 # CONFIG_SYSV68_PARTITION is not set
 # CONFIG_CMDLINE_PARTITION is not set
 # CONFIG_OF_PARTITION is not set
