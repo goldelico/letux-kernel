@@ -190,6 +190,10 @@ struct ingenic_cgu_custom_info {
  * @nddiv: control information for explicit N and D divider modes
  * @fixdiv: information valid if type includes CGU_CLK_FIXDIV
  * @custom: information valid if type includes CGU_CLK_CUSTOM
+ * @gate_read_only: the clock gate cannot be modified by software
+ * @busy_reg: separate divider status register, or zero to use div.reg
+ * @mux_status_reg: register containing the mux stability status
+ * @mux_status_mask: mux stability bit mask, or zero to disable polling
  */
 struct ingenic_cgu_clk_info {
 	const char *name;
@@ -224,6 +228,12 @@ struct ingenic_cgu_clk_info {
 
 		struct ingenic_cgu_custom_info custom;
 	};
+
+	/* Optional controls; zero preserves the existing clock operations. */
+	bool gate_read_only;
+	unsigned int busy_reg;
+	unsigned int mux_status_reg;
+	u32 mux_status_mask;
 };
 
 /**
