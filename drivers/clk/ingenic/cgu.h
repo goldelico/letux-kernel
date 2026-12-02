@@ -218,6 +218,12 @@ struct ingenic_cgu_clk_info {
 
 		struct ingenic_cgu_custom_info custom;
 	};
+
+	/* Optional controls; zero preserves the existing clock operations. */
+	bool gate_read_only;
+	unsigned int busy_reg;
+	unsigned int mux_status_reg;
+	u32 mux_status_mask;
 };
 
 /**

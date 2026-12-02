@@ -418,6 +418,7 @@ static int ingenic_clk_set_parent(struct clk_hw *hw, u8 idx)
 	unsigned long flags;
 	u8 curr_idx, hw_idx, num_poss;
 	u32 reg, mask;
+	int ret = 0;
 
 	if (clk_info->type & CGU_CLK_MUX) {
 		/*
@@ -450,8 +451,16 @@ static int ingenic_clk_set_parent(struct clk_hw *hw, u8 idx)
 		reg |= hw_idx << clk_info->mux.shift;
 		writel(reg, cgu->base + clk_info->mux.reg);
 
+		if (clk_info->mux_status_mask) {
+			void __iomem *status = cgu->base + clk_info->mux_status_reg;
+
+			ret = readl_poll_timeout_atomic(status, reg,
+					       reg & clk_info->mux_status_mask,
+					       1, 100 * USEC_PER_MSEC);
+		}
+
 		spin_unlock_irqrestore(&cgu->lock, flags);
-		return 0;
+		return ret;
 	}
 
 	return idx ? -EINVAL : 0;
@@ -592,6 +601,11 @@ static inline int ingenic_clk_check_stable(struct ingenic_cgu *cgu,
 {
 	u32 reg;
 
+	if (clk_info->busy_reg)
+		return readl_poll_timeout_atomic(cgu->base + clk_info->busy_reg,
+						 reg, !(reg & BIT(clk_info->div.busy_bit)),
+						 1, 100 * USEC_PER_MSEC);
+
 	return readl_poll_timeout(cgu->base + clk_info->div.reg, reg,
 				  !(reg & BIT(clk_info->div.busy_bit)),
 				  0, 100 * USEC_PER_MSEC);
@@ -629,6 +643,13 @@ ingenic_clk_set_rate(struct clk_hw *hw, unsigned long req_rate,
 			hw_div = ((div / clk_info->div.div) - 1);
 
 		spin_lock_irqsave(&cgu->lock, flags);
+		if (clk_info->busy_reg && clk_info->div.busy_bit != -1) {
+			ret = ingenic_clk_check_stable(cgu, clk_info);
+			if (ret) {
+				spin_unlock_irqrestore(&cgu->lock, flags);
+				return ret;
+			}
+		}
 		reg = readl(cgu->base + clk_info->div.reg);
 
 		/* update the divide */
@@ -680,7 +701,7 @@ static int ingenic_clk_enable(struct clk_hw *hw)
 	struct ingenic_cgu *cgu = ingenic_clk->cgu;
 	unsigned long flags;
 
-	if (clk_info->type & CGU_CLK_GATE) {
+	if ((clk_info->type & CGU_CLK_GATE) && !clk_info->gate_read_only) {
 		/* ungate the clock */
 		spin_lock_irqsave(&cgu->lock, flags);
 		ingenic_cgu_gate_set(cgu, &clk_info->gate, false);
@@ -700,7 +721,7 @@ static void ingenic_clk_disable(struct clk_hw *hw)
 	struct ingenic_cgu *cgu = ingenic_clk->cgu;
 	unsigned long flags;
 
-	if (clk_info->type & CGU_CLK_GATE) {
+	if ((clk_info->type & CGU_CLK_GATE) && !clk_info->gate_read_only) {
 		/* gate the clock */
 		spin_lock_irqsave(&cgu->lock, flags);
 		ingenic_cgu_gate_set(cgu, &clk_info->gate, true);
