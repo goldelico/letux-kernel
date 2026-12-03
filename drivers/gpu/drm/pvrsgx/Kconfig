@@ -73,7 +73,7 @@ config SGX_DRM
 
 config SGX_CEDARVIEW
 	tristate "PowerVR SGX inside Atom SoC"
-	depends on SGX && MATOM
+	depends on SGX && X86_32 && PCI
 	help
 	  Support for the PowerVR SGX 3D core inside Intel Atom D2500/N2600 and more.
 
@@ -85,7 +85,7 @@ config SGX_OMAP
 
 config SGX_POULSBO
 	tristate "PowerVR SGX inside GMA500 SoC"
-	depends on SGX && MATOM
+	depends on SGX && X86_32 && PCI
 	help
 	  Support for the PowerVR SGX 3D core inside Intel GMA500 ('Poulsbo') and
 	  other Intel IMG based graphics devices.
