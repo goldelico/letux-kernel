@@ -261,7 +261,7 @@
 
 	pins_msc0: msc0 {
 		function = "mmc0";
-		groups = "mmc0-1bit", "mmc0-4bit", "mmc0-8bit";
+		groups = "mmc0-1bit", "mmc0-4bit";
 		bias-disable;
 	};
 
