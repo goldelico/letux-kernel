@@ -33,6 +33,11 @@ properties:
           - const: gcw,zero
           - const: ingenic,jz4770
 
+      - description: Flashforge Adventurer 5X
+        items:
+          - const: flashforge,ad5x
+          - const: ingenic,x2600
+
       - description: MIPS Creator CI20
         items:
           - const: img,ci20
