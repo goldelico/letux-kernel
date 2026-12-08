@@ -1427,16 +1427,20 @@ static int ingenic_drm_bind(struct device *dev, bool has_components)
 	if (ret)
 		goto err_clk_notifier_unregister;
 
+	drm_kms_helper_poll_init(drm);
+
 	ret = drm_dev_register(drm, 0);
 	if (ret) {
 		dev_err(dev, "Failed to register DRM driver\n");
-		goto err_clk_notifier_unregister;
+		goto err_poll_fini;
 	}
 
 	drm_client_setup(drm, NULL);
 
 	return 0;
 
+err_poll_fini:
+	drm_kms_helper_poll_fini(drm);
 err_clk_notifier_unregister:
 	clk_notifier_unregister(parent_clk, &priv->clock_nb);
 err_devclk_disable:
@@ -1459,6 +1463,7 @@ static void ingenic_drm_unbind(struct device *dev)
 	struct ingenic_drm *priv = dev_get_drvdata(dev);
 	struct clk *parent_clk = clk_get_parent(priv->pix_clk);
 
+	drm_kms_helper_poll_fini(&priv->drm);
 	drm_dev_unregister(&priv->drm);
 	drm_atomic_helper_shutdown(&priv->drm);
 
