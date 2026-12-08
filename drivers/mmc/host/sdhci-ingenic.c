@@ -118,26 +118,39 @@ static void sdhci_ingenic_set_clock(struct sdhci_host *host, unsigned int clock)
 	struct sdhci_ingenic *sdhci_ing = sdhci_priv(host);
 	unsigned int cpm_msc = sdhci_ingenic_get_cpm_msc(host);
 
-	if (clock == 0)
+	unsigned int max_clk = host->max_clk;
+	unsigned long rate;
+	int ret;
+
+	/* Stop the card clock before changing its input clock. */
+	sdhci_set_clock(host, 0);
+	if (!clock)
 		return;
 
-	sdhci_set_clock(host, clock);
+	/* The CGU may need to reparent the clock. */
+	clk_disable_unprepare(sdhci_ing->clk_cgu);
+	ret = clk_set_rate(sdhci_ing->clk_cgu, clock);
+	if (ret)
+		dev_err(sdhci_ing->dev, "Failed to set MSC clock to %u Hz: %d\n",
+			clock, ret);
 
-#if 0	// not needed if we have automatic parent selection in CGU
-	if (clock > 400000) {
-		clk_disable_unprepare(sdhci_ing->clk_cgu);
-		clk_set_parent(sdhci_ing->clk_cgu, sdhci_ing->parent);
-		clk_prepare_enable(sdhci_ing->clk_cgu);
-	} else {
-		clk_disable_unprepare(sdhci_ing->clk_cgu);
-		if (!IS_ERR(sdhci_ing->clk_ext)) {
-			clk_set_parent(sdhci_ing->clk_cgu, sdhci_ing->clk_ext);
-		}
-		clk_prepare_enable(sdhci_ing->clk_cgu);
+	ret = clk_prepare_enable(sdhci_ing->clk_cgu);
+	if (ret) {
+		dev_err(sdhci_ing->dev, "Failed to enable MSC clock: %d\n", ret);
+		return;
 	}
-#endif
 
-	clk_set_rate(sdhci_ing->clk_cgu, clock);
+	rate = clk_get_rate(sdhci_ing->clk_cgu);
+	if (!rate || rate > UINT_MAX)
+		return;
+
+	/* Use the actual input rate when calculating the SDHCI divider. */
+	host->max_clk = rate;
+	sdhci_set_clock(host, clock);
+	host->max_clk = max_clk;
+
+	dev_info(sdhci_ing->dev, "MSC clock: requested %u, input %lu, actual %u Hz\n",
+		 clock, rate, host->mmc->actual_clock);
 
 	if (host->mmc->ios.timing == MMC_TIMING_MMC_HS200 ||
 		host->mmc->ios.timing == MMC_TIMING_UHS_SDR104)
