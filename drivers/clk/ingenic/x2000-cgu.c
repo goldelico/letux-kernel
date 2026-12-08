@@ -491,7 +491,7 @@ static const struct ingenic_cgu_clk_info x2000_cgu_clocks[] = {
 	[X2000_CLK_MSC0] = {
 		"msc0", CGU_CLK_MUX | CGU_CLK_DIV | CGU_CLK_GATE,
 		.parents = { X2000_CLK_SCLKA, X2000_CLK_MPLL, X2000_CLK_MSC_EXCLK, -1 },
-		.mux = { CGU_REG_MSC0CDR, 30, 2 },
+		.mux = { CGU_REG_MSC0CDR, 30, 2, .by_rate = true },
 		.div = { CGU_REG_MSC0CDR, 0, 4, 8, 29, 28, 27 },
 		.gate = { CGU_REG_CLKGR0, 4 },
 	},
@@ -499,7 +499,7 @@ static const struct ingenic_cgu_clk_info x2000_cgu_clocks[] = {
 	[X2000_CLK_MSC1] = {
 		"msc1", CGU_CLK_MUX | CGU_CLK_DIV | CGU_CLK_GATE,
 		.parents = { X2000_CLK_SCLKA, X2000_CLK_MPLL, X2000_CLK_MSC_EXCLK, -1 },
-		.mux = { CGU_REG_MSC1CDR, 30, 2 },
+		.mux = { CGU_REG_MSC1CDR, 30, 2, .by_rate = true },
 		.div = { CGU_REG_MSC1CDR, 0, 4, 8, 29, 28, 27 },
 		.gate = { CGU_REG_CLKGR0, 5 },
 	},
@@ -507,7 +507,7 @@ static const struct ingenic_cgu_clk_info x2000_cgu_clocks[] = {
 	[X2000_CLK_MSC2] = {
 		"msc2", CGU_CLK_MUX | CGU_CLK_DIV | CGU_CLK_GATE,
 		.parents = { X2000_CLK_SCLKA, X2000_CLK_MPLL, X2000_CLK_MSC_EXCLK, -1 },
-		.mux = { CGU_REG_MSC2CDR, 30, 2 },
+		.mux = { CGU_REG_MSC2CDR, 30, 2, .by_rate = true },
 		.div = { CGU_REG_MSC2CDR, 0, 4, 8, 29, 28, 27 },
 		.gate = { CGU_REG_CLKGR1, 25 },
 	},
