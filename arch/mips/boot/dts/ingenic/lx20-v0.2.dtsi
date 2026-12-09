@@ -109,6 +109,7 @@
 	voltage-ranges = <1800 3300>;
 
 	broken-cd;
+	disable-wp;
 
 	no-1-8-v;
 	pinctrl-names ="default";
@@ -123,6 +124,7 @@
 	voltage-ranges = <1800 3300>;
 
 	broken-cd;
+	disable-wp;
 
 	no-1-8-v;
 //	non-removable;
@@ -140,6 +142,7 @@
 	voltage-ranges = <1800 3300>;
 
 	broken-cd;
+	disable-wp;
 
 	no-1-8-v;
 	pinctrl-names ="default";
