@@ -172,6 +172,8 @@
 			interrupt-parent = <&intc>;
 			interrupt-names = "pdma", "pdmad";
 			interrupts = <IRQ_MCU_PDMA>, <IRQ_MCU_PDMAD>;
+			clocks = <&cgu X2600_CLK_GATE_DMAC1>;
+			clock-names = "gate_dmac1";
 			ingenic,bus-ctrl = <INGENIC_DMA_CTRL_AHB_MCU_BUS>;
 			#dma-channels = <32>;
 			#dma-cells = <1>;
@@ -543,8 +545,8 @@
 			interrupt-parent = <&intc>;
 			interrupt-names = "pdma", "pdmad";
 			interrupts = <IRQ_PDMA>, <IRQ_PDMAD>;
-			clocks = <&cgu X2600_CLK_GATE_PDMA>;
-			clock-names = "gate_pdma";
+			clocks = <&cgu X2600_CLK_GATE_DMAC0>;
+			clock-names = "gate_dmac0";
 			ingenic,bus-ctrl = <INGENIC_DMA_CTRL_AHB2_BUS>;
 			#dma-channels = <32>;
 			#dma-cells = <1>;
