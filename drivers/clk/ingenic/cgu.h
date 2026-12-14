@@ -35,7 +35,13 @@
  *            the PLL's control register)
  * @od_bits: the size of the post-VCO divider field in bits, or 0 if no
  *	     OD field exists (then the OD is fixed to 1)
- * @od_max: the maximum post-VCO divider value
+ * @od_max: maximum divider value (also the encoding table length)
+ * @od1_shift: the number of bits to shift the secondary post-VCO divider
+ *             value by (ie. the index of the lowest bit of the post-VCO
+ *             divider value in the PLL's control register)
+ * @od1_bits: the size of the secondary post-VCO divider field in bits, or 0
+ *            if no OD1 field exists (then the OD1 is fixed to 1)
+ * @od1_max: the maximum secondary post-VCO divider value
  * @od_encoding: a pointer to an array mapping post-VCO divider values to
  *               their encoded values in the PLL control register, or -1 for
  *               unsupported values
@@ -46,6 +52,7 @@
  *		-1 if there is no enable bit (ie, the PLL is always on)
  * @stable_bit: the index of the stable bit in the PLL control register, or
  *		-1 if there is no stable bit
+ * @calc_m_n_od: optional callback to calculate PLL multiplier and dividers
  * @set_rate_hook: hook called immediately after updating the CGU register,
  *		   before releasing the spinlock
  */
@@ -56,13 +63,16 @@ struct ingenic_cgu_pll_info {
 	u8 m_shift, m_bits, m_offset;
 	u8 n_shift, n_bits, n_offset;
 	u8 od_shift, od_bits, od_max;
+	u8 od1_shift, od1_bits, od1_max;
 	unsigned bypass_reg;
 	s8 bypass_bit;
 	s8 enable_bit;
 	s8 stable_bit;
+	/* Leave M or N zero if no valid rate can be calculated. */
 	void (*calc_m_n_od)(const struct ingenic_cgu_pll_info *pll_info,
 			    unsigned long rate, unsigned long parent_rate,
-			    unsigned int *m, unsigned int *n, unsigned int *od);
+			    unsigned int *m, unsigned int *n, unsigned int *od,
+			    unsigned int *od1);
 	void (*set_rate_hook)(const struct ingenic_cgu_pll_info *pll_info,
 			      unsigned long rate, unsigned long parent_rate);
 };
@@ -73,11 +83,14 @@ struct ingenic_cgu_pll_info {
  * @shift: number of bits to shift the mux value by (ie. the index of
  *         the lowest bit of the mux value within its control register)
  * @bits: the size of the mux value in bits
+ * @by_rate: permit parent selection by rate for a mux with a divider;
+ *           existing CCF parent-gating restrictions still apply
  */
 struct ingenic_cgu_mux_info {
 	unsigned reg;
 	u8 shift;
 	u8 bits;
+	bool by_rate;
 };
 
 /**
@@ -107,6 +120,28 @@ struct ingenic_cgu_div_info {
 	s8 stop_bit;
 	u8 bypass_mask;
 	const u8 *div_table;
+};
+
+/**
+ * struct ingenic_cgu_mdiv_info - multiplier in the divider control register
+ * @shift: shift of the M field in the same register as N
+ * @bits: width of the M field, or zero for a normal divider
+ */
+struct ingenic_cgu_mdiv_info {
+	u8 shift;
+	u8 bits;
+};
+
+/**
+ * struct ingenic_cgu_nddiv_info - information about divider N and D parameters
+ * @reg: offset of the D divider control register within the CGU
+ * @explicit_n_bit: the bit providing the explicit N divider flag
+ * @explicit_d_bit: the bit providing the explicit D divider flag
+ */
+struct ingenic_cgu_nddiv_info {
+	unsigned reg;
+	u8 explicit_n_bit;
+	u8 explicit_d_bit;
 };
 
 /**
@@ -151,8 +186,14 @@ struct ingenic_cgu_custom_info {
  * @gate: information valid if type includes CGU_CLK_GATE
  * @mux: information valid if type includes CGU_CLK_MUX
  * @div: information valid if type includes CGU_CLK_DIV
+ * @mdiv: multiplier information for unoffset M/N dividers
+ * @nddiv: control information for explicit N and D divider modes
  * @fixdiv: information valid if type includes CGU_CLK_FIXDIV
  * @custom: information valid if type includes CGU_CLK_CUSTOM
+ * @gate_read_only: the clock gate cannot be modified by software
+ * @busy_reg: separate divider status register, or zero to use div.reg
+ * @mux_status_reg: register containing the mux stability status
+ * @mux_status_mask: mux stability bit mask, or zero to disable polling
  */
 struct ingenic_cgu_clk_info {
 	const char *name;
@@ -180,11 +221,19 @@ struct ingenic_cgu_clk_info {
 			struct ingenic_cgu_gate_info gate;
 			struct ingenic_cgu_mux_info mux;
 			struct ingenic_cgu_div_info div;
+			struct ingenic_cgu_mdiv_info mdiv;
+			struct ingenic_cgu_nddiv_info nddiv;
 			struct ingenic_cgu_fixdiv_info fixdiv;
 		};
 
 		struct ingenic_cgu_custom_info custom;
 	};
+
+	/* Optional controls; zero preserves the existing clock operations. */
+	bool gate_read_only;
+	unsigned int busy_reg;
+	unsigned int mux_status_reg;
+	u32 mux_status_mask;
 };
 
 /**

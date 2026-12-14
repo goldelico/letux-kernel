@@ -68,7 +68,6 @@ struct jz4740_rtc {
 	spinlock_t lock;
 };
 
-static struct device *dev_for_power_off;
 
 static inline uint32_t jz4740_rtc_reg_read(struct jz4740_rtc *rtc, size_t reg)
 {
@@ -253,10 +252,12 @@ static void jz4740_rtc_poweroff(struct device *dev)
 	jz4740_rtc_reg_write(rtc, JZ_REG_RTC_HIBERNATE, 1);
 }
 
-static void jz4740_rtc_power_off(void)
+static int jz4740_rtc_power_off(struct sys_off_data *data)
 {
-	jz4740_rtc_poweroff(dev_for_power_off);
+	jz4740_rtc_poweroff(data->dev);
 	kernel_halt();
+
+	return NOTIFY_DONE;
 }
 
 static const struct of_device_id jz4740_rtc_of_match[] = {
@@ -396,15 +397,6 @@ static int jz4740_rtc_probe(struct platform_device *pdev)
 	if (ret)
 		return dev_err_probe(dev, ret, "Failed to request rtc irq\n");
 
-	if (of_device_is_system_power_controller(np)) {
-		dev_for_power_off = dev;
-
-		if (!pm_power_off)
-			pm_power_off = jz4740_rtc_power_off;
-		else
-			dev_warn(dev, "Poweroff handler already present!\n");
-	}
-
 	if (device_property_present(dev, "#clock-cells")) {
 		rtc->clk32k.init = CLK_HW_INIT_HW("clk32k", __clk_get_hw(clk),
 						  &jz4740_rtc_clk32k_ops, 0);
@@ -419,6 +411,12 @@ static int jz4740_rtc_probe(struct platform_device *pdev)
 		if (ret)
 			return dev_err_probe(dev, ret,
 					     "Unable to register clk32k clock provider\n");
+	}
+
+	if (of_device_is_system_power_controller(np)) {
+		ret = devm_register_power_off_handler(dev, jz4740_rtc_power_off, NULL);
+		if (ret)
+			dev_warn(dev, "Failed to register power-off handler: %d\n", ret);
 	}
 
 	return 0;
