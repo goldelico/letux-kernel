@@ -65,6 +65,7 @@ static void acm_apple_bt_host_release(struct device *dev)
 
 static struct acpi_device *acm_apple_bt_acpi_uart(void)
 {
+#ifdef CONFIG_ACPI
 	struct acpi_device *bluetooth;
 	struct acpi_device *uart;
 
@@ -76,6 +77,9 @@ static struct acpi_device *acm_apple_bt_acpi_uart(void)
 	acpi_dev_put(bluetooth);
 
 	return uart;
+#else
+	return NULL;
+#endif
 }
 
 static struct acm_apple_bt_host *
