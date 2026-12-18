@@ -3437,6 +3437,7 @@ CONFIG_MFD_AXP20X_I2C=y
 # CONFIG_MFD_CS40L50_SPI is not set
 # CONFIG_MFD_CS42L43_I2C is not set
 # CONFIG_MFD_LOCHNAGAR is not set
+# CONFIG_MFD_MACSMC_CORE is not set
 # CONFIG_MFD_MADERA is not set
 # CONFIG_PMIC_DA903X is not set
 # CONFIG_MFD_DA9052_SPI is not set
@@ -4946,6 +4947,12 @@ CONFIG_USB_HID=y
 # CONFIG_HID_PID is not set
 # CONFIG_USB_HIDDEV is not set
 # end of USB HID support
+
+#
+# SPI HID support
+#
+# CONFIG_SPI_HID_APPLE_OF is not set
+# end of SPI HID support
 
 CONFIG_USB_OHCI_LITTLE_ENDIAN=y
 CONFIG_USB_SUPPORT=y
@@ -6740,6 +6747,7 @@ CONFIG_MISC_FILESYSTEMS=y
 # CONFIG_ECRYPT_FS is not set
 # CONFIG_HFS_FS is not set
 # CONFIG_HFSPLUS_FS is not set
+# CONFIG_APFS_FS is not set
 # CONFIG_BEFS_FS is not set
 # CONFIG_JFFS2_FS is not set
 # CONFIG_CRAMFS is not set
