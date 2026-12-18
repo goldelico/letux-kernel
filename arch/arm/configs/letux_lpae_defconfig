@@ -4136,6 +4136,7 @@ CONFIG_MFD_ATMEL_SMC=y
 # CONFIG_MFD_CS40L50_SPI is not set
 # CONFIG_MFD_CS42L43_I2C is not set
 # CONFIG_MFD_LOCHNAGAR is not set
+# CONFIG_MFD_MACSMC_CORE is not set
 # CONFIG_MFD_MADERA is not set
 # CONFIG_PMIC_DA903X is not set
 # CONFIG_MFD_DA9052_SPI is not set
@@ -6166,6 +6167,12 @@ CONFIG_USB_HID=y
 # CONFIG_USB_HIDDEV is not set
 # end of USB HID support
 
+#
+# SPI HID support
+#
+# CONFIG_SPI_HID_APPLE_OF is not set
+# end of SPI HID support
+
 CONFIG_USB_OHCI_LITTLE_ENDIAN=y
 CONFIG_USB_SUPPORT=y
 CONFIG_USB_COMMON=y
@@ -6903,6 +6910,12 @@ CONFIG_RTL8189FS=m
 # CONFIG_FB_TFT is not set
 CONFIG_SND_BCM2835=m
 # CONFIG_XIL_AXIS_FIFO is not set
+
+#
+# Apple T2 Buffer Copy Engine support
+#
+# end of Apple T2 Buffer Copy Engine support
+
 # CONFIG_GOLDFISH is not set
 # CONFIG_CHROME_PLATFORMS is not set
 # CONFIG_MELLANOX_PLATFORM is not set
@@ -8137,6 +8150,7 @@ CONFIG_ECRYPT_FS=m
 # CONFIG_ECRYPT_FS_MESSAGING is not set
 CONFIG_HFS_FS=m
 CONFIG_HFSPLUS_FS=m
+# CONFIG_APFS_FS is not set
 # CONFIG_BEFS_FS is not set
 # CONFIG_JFFS2_FS is not set
 CONFIG_UBIFS_FS=y
