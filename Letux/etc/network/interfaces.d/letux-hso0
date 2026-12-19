@@ -6,5 +6,6 @@
 # the OPTION WWAN driver hso creates a hso0 interface
 
 auto hso0
+allow-hotplug hso0
 iface hso0 inet dhcp
 	up /etc/network/letux-setup-resolv-conf.sh

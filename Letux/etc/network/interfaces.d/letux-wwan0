@@ -6,5 +6,6 @@
 # the CINTERION PLS8 driver hso creates a wwan0 interface
 
 auto wwan0
+allow-hotplug wwan0
 iface wwan0 inet dhcp
 	up /etc/network/letux-setup-resolv-conf.sh
