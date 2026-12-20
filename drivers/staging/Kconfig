@@ -24,6 +24,8 @@ menuconfig STAGING
 
 if STAGING
 
+source "drivers/staging/rtl8189es/Kconfig"
+
 source "drivers/staging/octeon/Kconfig"
 
 source "drivers/staging/iio/Kconfig"
@@ -43,5 +45,7 @@ source "drivers/staging/greybus/Kconfig"
 source "drivers/staging/vc04_services/Kconfig"
 
 source "drivers/staging/axis-fifo/Kconfig"
+
+source "drivers/staging/t2bce/Kconfig"
 
 endif # STAGING

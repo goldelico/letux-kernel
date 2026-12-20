@@ -935,6 +935,10 @@ static u8 hci_cc_read_local_ext_features(struct hci_dev *hdev, void *data,
 	if (rp->status)
 		return rp->status;
 
+	if (!hci_test_quirk(hdev, HCI_QUIRK_BROKEN_LOCAL_EXT_FTR_MAX_PAGE) &&
+	    hdev->max_page < rp->max_page)
+		hdev->max_page = rp->max_page;
+
 	if (hdev->max_page < rp->max_page) {
 		if (hci_test_quirk(hdev,
 				   HCI_QUIRK_BROKEN_LOCAL_EXT_FEATURES_PAGE_2))
@@ -6685,6 +6689,13 @@ static void hci_le_adv_report_evt(struct hci_dev *hdev, void *data,
 			break;
 
 		hci_store_wake_reason(hdev, &info->bdaddr, info->bdaddr_type);
+
+		/* Broadcom ROM firmware (BCM4364B3 on Apple T2 Macs, no
+		 * patchram) sets vendor bits in the legacy Event_Type; the
+		 * valid type is in the low nibble.
+		 */
+		if (hdev->manufacturer == 15 && info->type > LE_ADV_SCAN_RSP)
+			info->type &= 0x0f;
 
 		if (info->length <= max_adv_len(hdev)) {
 			rssi = info->data[info->length];

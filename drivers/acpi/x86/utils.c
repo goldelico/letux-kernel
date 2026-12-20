@@ -14,6 +14,7 @@
 #include <linux/dmi.h>
 #include <linux/pci.h>
 #include <linux/platform_device.h>
+#include <linux/platform_data/x86/apple.h>
 #include <asm/cpu_device_id.h>
 #include <asm/intel-family.h>
 #include "../internal.h"
@@ -68,6 +69,15 @@ struct override_status_id {
 	ENTRY(0, "", NULL, path, cpu_vfm, dmi)
 
 static const struct override_status_id override_status_ids[] = {
+	/*
+	 * The MacPro7,1 firmware reports the BCM2E7C Bluetooth UART as
+	 * not present when running with the Darwin OSI.
+	 */
+	PRESENT_ENTRY_HID("BCM2E7C", "1", INTEL_SKYLAKE_X, {
+		DMI_MATCH(DMI_SYS_VENDOR, "Apple Inc."),
+		DMI_MATCH(DMI_PRODUCT_NAME, "MacPro7,1"),
+	      }),
+
 	/*
 	 * Bay / Cherry Trail PWM directly poked by GPU driver in win10,
 	 * but Linux uses a separate PWM driver, harmless if not used.
@@ -607,6 +617,10 @@ bool acpi_quirk_skip_acpi_ac_and_battery(void)
 	const struct dmi_system_id *dmi_id;
 	long quirks = 0;
 	int i;
+
+	if (IS_ENABLED(CONFIG_MACSMC_ACPI) &&
+			IS_ENABLED(CONFIG_MACSMC_POWER) && x86_apple_machine)
+		return true;
 
 	dmi_id = dmi_first_match(acpi_quirk_skip_dmi_ids);
 	if (dmi_id)
